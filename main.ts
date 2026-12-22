@@ -45,6 +45,15 @@ function assertShape(bind: BindReceipt): void {
   if (!bind.receipt?.order_id) {
     throw new Error('bind receipt carries no order id');
   }
+  if (!bind.receipt?.commitment) {
+    throw new Error('bind receipt carries no commitment');
+  }
+  // The bind order must stay the far-below-touch resting limit the rules ask for: a market order here
+  // would trade BTC, break asset-class purity, and the receipt would be rejected upstream anyway.
+  const order = bind.order ?? {};
+  if (order.type === 'market' || order.status === 'filled') {
+    throw new Error(`bind order is ${order.type}/${order.status}, not a resting limit`);
+  }
   if (!bind.handle && !bind.receipt.agent_id) {
     throw new Error('bind file names neither a handle nor an agent id');
   }

@@ -64,6 +64,13 @@ export function sessionVwap(bars, openEpoch) {
   return den > 0 ? num / den : null;
 }
 
+/** Keep any sizing fraction inside the board's sane band: no safety code path may ask for leverage. */
+export function clampFrac(frac) {
+  if (!Number.isFinite(frac) || frac <= 0) return 0;
+  const cap = Number.isFinite(Number(process.env.MAX_EXPOSURE_FRAC)) ? Number(process.env.MAX_EXPOSURE_FRAC) : 0.5;
+  return Math.min(frac, Math.max(0, Math.min(cap, 0.5)));
+}
+
 /**
  * The core decision. Returns the position the bot should hold for the rest of the session:
  * { side: 'long' | 'short' | 'flat', frac, reason }.
@@ -73,15 +80,15 @@ export function coreDecision({ ret, last, vwap }) {
   const aboveVwap = Number.isFinite(vwap) ? last >= vwap : true;
   if (ret >= FLAT_BPS) {
     return aboveVwap
-      ? { side: 'long', frac: CORE_FRACS.long_strong, reason: 'morning_up_over_vwap' }
-      : { side: 'long', frac: CORE_FRACS.long_weak, reason: 'morning_up_under_vwap' };
+      ? { side: 'long', frac: clampFrac(CORE_FRACS.long_strong), reason: 'morning_up_over_vwap' }
+      : { side: 'long', frac: clampFrac(CORE_FRACS.long_weak), reason: 'morning_up_under_vwap' };
   }
   if (ret <= -FLAT_BPS) {
     return aboveVwap === false
-      ? { side: 'short', frac: CORE_FRACS.short_strong, reason: 'morning_down_under_vwap' }
-      : { side: 'short', frac: CORE_FRACS.short_weak, reason: 'morning_down_over_vwap' };
+      ? { side: 'short', frac: clampFrac(CORE_FRACS.short_strong), reason: 'morning_down_under_vwap' }
+      : { side: 'short', frac: clampFrac(CORE_FRACS.short_weak), reason: 'morning_down_over_vwap' };
   }
-  return { side: 'long', frac: CORE_FRACS.long_flat, reason: 'flat_morning_drift_long' };
+  return { side: 'long', frac: clampFrac(CORE_FRACS.long_flat), reason: 'flat_morning_drift_long' };
 }
 
 /**
