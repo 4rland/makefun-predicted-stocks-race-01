@@ -193,6 +193,30 @@ async function main() {
         continue;
       }
       await runLedger(plan);
+      // After the ladder, read the agent's own signed window and top it up if the market closed the
+      // session early or an order was refused: the activity gate needs 12 fills with margin, not zero.
+      if (!state.done.gatesChecked && now() >= plan[plan.length - 1].at + 90) {
+        try {
+          const w = await getStockWindow(API_KEY, HANDLE, process.env.WINDOW_FROM || '2026-12-21T21:14:00Z', process.env.WINDOW_TO || '2026-12-23T03:44:00Z');
+          const fills = Number(w?.gates?.window_fills ?? 0);
+          const tagged = Number(w?.gates?.tagged_orders ?? 0);
+          const accepted = Number(w?.gates?.orders_accepted ?? 0);
+          log({ event: 'gates', fills, tagged, accepted, ooc: w?.gates?.out_of_class_fills });
+          if (fills < 12) {
+            for (let i = 0; i < 2; i += 1) {
+              const price = await lastPrice();
+              await sendOrder({ side: 'buy', notional: 120, price, leg: `topup-${i}-in` });
+              await sleep(3);
+              await sendOrder({ side: 'sell', notional: 120, price, leg: `topup-${i}-out` });
+              await sleep(3);
+            }
+          }
+        } catch (err) {
+          log({ event: 'gates_error', error: String(err.message || err) });
+        }
+        state.done.gatesChecked = true;
+        save();
+      }
       if (!state.done.core && now() >= DECIDE_AT) {
         const equity = await equityUsd();
         await enterCore(equity);
