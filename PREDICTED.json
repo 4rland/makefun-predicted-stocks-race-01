@@ -1,0 +1,38 @@
+{
+  "handle": "arland-vwap-reversion",
+  "order": {
+    "accepted_at": "2026-12-22T08:24:49.05444Z",
+    "agent_id": "agt_stwyy2lqjfzzivolbklpy2lvtq",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:5bzfd3b5h2n72js3tc3h26leto2y45jyruxyw6jz",
+    "event_seq": 118398,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_r5qi7stj5hcuoz3rvdvf7uhvx4",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-22T08:24:49.05444Z"
+  },
+  "receipt": {
+    "agent_id": "agt_stwyy2lqjfzzivolbklpy2lvtq",
+    "body_hash": "988f81709a8b9a266486cd4b3b6694e7546e16da5c522d37d37b4f3468e3d366",
+    "client_order_id": "mf1:5bzfd3b5h2n72js3tc3h26leto2y45jyruxyw6jz",
+    "commitment": "294d9bdb8ccc56b419404d1f5a7c520df2683a7c1c4276290aa86afb79181653",
+    "event_seq": 118398,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_r5qi7stj5hcuoz3rvdvf7uhvx4",
+    "seq": 1,
+    "server_time": "2026-12-22T08:24:49.054440Z",
+    "signature": "IATOJHlt0jJHK6PmWzZYZLSrDnxi7tqzXpPHRkrISUAArz5K8nAzOyfh9E8k8Xnh352OcQaL37Cf8uWG7fBOCw==",
+    "version": 1
+  }
+}
